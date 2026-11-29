@@ -94,12 +94,13 @@ impl List {
 
     pub fn get_range(&mut self, start: usize, end: usize) -> Vec<String> {
         // start must < end and within range, positive index only now
-        if start < end && start >= 0 {
-            if end < self.elements.len() - 1 {
+        let lst_len = self.get_list_len();
+        if start < end {
+            if end <= self.elements.len() - 1 {
                 return self.elements[start..end + 1].to_vec();
             } else {
                 // return last element
-                return vec![self.elements[start].to_string(), self.elements.last().unwrap_or(&"".to_string()).to_string()];
+                return self.elements[start..lst_len].to_vec();
             }
         }
 

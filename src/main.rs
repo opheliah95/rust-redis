@@ -243,8 +243,5 @@ fn print_resp_array(stream: &TcpStream, contents: Vec<String>) {
     write_output_to_stream(stream, &output);
 }
 
-// fn format_resp_array(stream: &TcpStream, contents: Vec<String>) {
-
-// }
 
 

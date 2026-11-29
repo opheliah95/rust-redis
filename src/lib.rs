@@ -9,16 +9,16 @@ pub struct Data {
 }
 
 impl Data {
-    pub fn new (value: String, ex: u64, px: u64) -> Data {
+    pub fn new(value: String, ex: u64, px: u64) -> Data {
         Data {
-            value:value,
+            value: value,
             ex: ex,
             px: px,
             start: Instant::now(),
-            end: Instant::now()
+            end: Instant::now(),
         }
     }
-    pub fn init_timer( &mut self) {
+    pub fn init_timer(&mut self) {
         self.set_start();
     }
 
@@ -27,12 +27,12 @@ impl Data {
         if (self.ex == 0 && self.px == 0) {
             return;
         }
-        
-        if Instant::now() > self.end{
+
+        if Instant::now() > self.end {
             self.value = "$-1\r\n".to_string();
         }
     }
-    
+
     fn set_start(&mut self) {
         self.start = Instant::now();
         // when func will end
@@ -50,38 +50,35 @@ impl Data {
 
         eprintln!("struct ex={} px={}", self.ex, self.px)
     }
-
-
 }
 pub struct ListTable {
-    lists:Vec<List>
+    lists: Vec<List>,
 }
 
 impl ListTable {
-    pub fn new () -> ListTable {
+    pub fn new() -> ListTable {
         ListTable { lists: Vec::new() }
     }
     pub fn list_exist(&mut self, name: String) -> bool {
-
-       return self.lists.iter().any(|list| list.name == name)
+        return self.lists.iter().any(|list| list.name == name);
     }
 }
 
 pub struct List {
     pub name: String,
-    pub elements: Vec<String>
+    pub elements: Vec<String>,
 }
 
 impl List {
     pub fn new() -> List {
         List {
             name: "".to_string(),
-            elements: Vec::new()
+            elements: Vec::new(),
         }
     }
 
     // change list name
-    pub fn update_name(&mut self, name:&str ) {
+    pub fn update_name(&mut self, name: &str) {
         self.name = name.to_string();
     }
 
@@ -93,6 +90,20 @@ impl List {
     pub fn get_list_len(&mut self) -> usize {
         //eprintln!("list content = {:?}, lst_len={}", self.elements, self.elements.len());
         return self.elements.len();
+    }
+
+    pub fn get_range(&mut self, start: usize, end: usize) -> Vec<String> {
+        // start must < end and within range
+        if start < end {
+            if end < self.elements.len() - 1 {
+                return self.elements[start..end + 1].to_vec();
+            } else {
+                // return last element
+                return vec![self.elements.last().unwrap_or(&"".to_string()).to_string()];
+            }
+        }
+
+        return Vec::new();
     }
 
     // display after an element is added to list

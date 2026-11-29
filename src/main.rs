@@ -180,6 +180,47 @@ fn resp_handler(cow: Cow<'_, str>, stream: &TcpStream, key_val: &KeyVal, list_ta
             }
         }
 
+        ["LRANGE", name, ..] => {
+            let contents = captures[2..].to_owned();
+
+            let name_owned = name.to_owned();
+           
+            if contents.len() != 2 {
+                // print an empty array
+            }
+            let start = match contents[0].parse::<usize>() {
+                Ok(val) => val,
+                Err(e) => {
+                    eprintln!("cannot convernt start  value to usize: {} ", e);
+                    0
+                }
+            };
+            let end = match contents[1].parse::<usize>() {
+                Ok(val) => val, 
+                Err(e) => {
+                    eprintln!("cannot parse end value into usize: {}",e );
+                    0
+                }
+            };
+
+
+            // check if list exist
+            {
+                let mut list_unlocked = list_table.lock().unwrap();
+                //eprintln!("unlocked hashmap keys = {:?}", list_unlocked.keys());
+                match list_unlocked.get_mut(name_owned) {
+                    Some(lst) => {
+                        let res = lst.get_range(start, end);
+                        print_resp_array(stream, res);
+                    }
+                    None => {
+                        // return an empty array
+                        write_output_to_stream(stream, "*0\r\n");
+                    }
+                }
+            }
+        }
+
         ["PING", ..] => {
             write_output_to_stream(stream, "+PONG\r\n");
         }
@@ -192,3 +233,18 @@ fn amend_rpush_list(stream: &TcpStream, contents: Vec<&str>, lst: &mut List) {
     let output = format_interger(lst.get_list_len());
     write_output_to_stream(stream, &output);
 }
+
+fn print_resp_array(stream: &TcpStream, contents: Vec<String>) {
+    let mut output = format!("*{}\r\n", contents.len());
+    contents.iter().for_each(|a| {
+        let formatted = format_bulk_string(a);
+        output.push_str(&formatted)
+    });
+    write_output_to_stream(stream, &output);
+}
+
+// fn format_resp_array(stream: &TcpStream, contents: Vec<String>) {
+
+// }
+
+

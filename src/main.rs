@@ -188,20 +188,8 @@ fn resp_handler(cow: Cow<'_, str>, stream: &TcpStream, key_val: &KeyVal, list_ta
             if contents.len() != 2 {
                 // print an empty array
             }
-            let start = match contents[0].parse::<usize>() {
-                Ok(val) => val,
-                Err(e) => {
-                    eprintln!("cannot convernt start  value to usize: {} ", e);
-                    0
-                }
-            };
-            let end = match contents[1].parse::<usize>() {
-                Ok(val) => val, 
-                Err(e) => {
-                    eprintln!("cannot parse end value into usize: {}",e );
-                    0
-                }
-            };
+            let start = refactor_negative_index(&contents);
+            let end = refactor_negative_index(&contents);
 
 
             // check if list exist
@@ -225,6 +213,23 @@ fn resp_handler(cow: Cow<'_, str>, stream: &TcpStream, key_val: &KeyVal, list_ta
             write_output_to_stream(stream, "+PONG\r\n");
         }
         _ => {}
+    }
+}
+
+fn refactor_negative_index(contents: &Vec<&str>) -> usize {
+    match contents[0].parse::<usize>() {
+        Ok(val) => val,
+        Err(e) => {
+            eprintln!("cannot convernt start  value to usize: {} ", e);
+            let mut negative = contents[0].parse::<i16>().unwrap_or(0);
+            let res = negative + contents.len()as i16;
+            if res >= 0 {
+                res as usize
+            } else {
+                0
+            }
+        
+        }
     }
 }
 

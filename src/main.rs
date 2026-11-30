@@ -184,13 +184,11 @@ fn resp_handler(cow: Cow<'_, str>, stream: &TcpStream, key_val: &KeyVal, list_ta
             let contents = captures[2..].to_owned();
 
             let name_owned = name.to_owned();
-           
+
             if contents.len() != 2 {
                 // print an empty array
+                write_output_to_stream(stream, "*0\r\n");
             }
-            let start = refactor_negative_index(&contents, 0);
-            let end = refactor_negative_index(&contents, 1);
-
 
             // check if list exist
             {
@@ -198,6 +196,10 @@ fn resp_handler(cow: Cow<'_, str>, stream: &TcpStream, key_val: &KeyVal, list_ta
                 //eprintln!("unlocked hashmap keys = {:?}", list_unlocked.keys());
                 match list_unlocked.get_mut(name_owned) {
                     Some(lst) => {
+                        let lst_len = lst.get_list_len();
+                        let start = refactor_negative_index(contents[0], lst_len);
+                        let end = refactor_negative_index(contents[1], lst_len);
+
                         let res = lst.get_range(start, end);
                         print_resp_array(stream, res);
                     }
@@ -216,20 +218,18 @@ fn resp_handler(cow: Cow<'_, str>, stream: &TcpStream, key_val: &KeyVal, list_ta
     }
 }
 
-fn refactor_negative_index(contents: &Vec<&str>, idx: usize) -> usize {
-    match contents[idx].parse::<usize>() {
+fn refactor_negative_index(idx: &str, lst_len: usize) -> usize {
+    match idx.parse::<usize>() {
         Ok(val) => val,
         Err(e) => {
             eprintln!("cannot convernt start  value to usize: {} ", e);
-            let mut negative = contents[0].parse::<i16>().unwrap_or(0);
-            let res = negative + contents.len()as i16;
-            eprintln!("refactored usize is: {res}, negatve_idx is {negative}, len={}", contents.len());
-            if res >= 0 {
-                res as usize
-            } else {
-                0
-            }
-        
+            let  negative = idx.parse::<i16>().unwrap_or(0);
+            let res = negative + lst_len as i16;
+            eprintln!(
+                "refactored usize is: {res}, negatve_idx is {negative}, len={}",
+                lst_len
+            );
+            if res >= 0 { res as usize } else { 0 }
         }
     }
 }
@@ -248,6 +248,3 @@ fn print_resp_array(stream: &TcpStream, contents: Vec<String>) {
     });
     write_output_to_stream(stream, &output);
 }
-
-
-

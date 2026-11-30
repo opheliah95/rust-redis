@@ -223,7 +223,7 @@ fn refactor_negative_index(contents: &Vec<&str>, idx: usize) -> usize {
             eprintln!("cannot convernt start  value to usize: {} ", e);
             let mut negative = contents[0].parse::<i16>().unwrap_or(0);
             let res = negative + contents.len()as i16;
-            eprintln!("refactored usize is: {res}");
+            eprintln!("refactored usize is: {res}, negatve_idx is {negative}, len={}", contents.len());
             if res >= 0 {
                 res as usize
             } else {

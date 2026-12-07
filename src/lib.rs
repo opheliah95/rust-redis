@@ -83,8 +83,13 @@ impl List {
     }
 
     // add element to list
-    pub fn add_to_list(&mut self, content: String) {
+    pub fn add_to_back(&mut self, content: String) {
         self.elements.push(content)
+    }
+
+    // insert to front
+    pub fn add_to_front(&mut self, content: String) {
+        self.elements.insert(0, content);
     }
 
     pub fn get_list_len(&mut self) -> usize {

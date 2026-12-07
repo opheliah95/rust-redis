@@ -180,6 +180,35 @@ fn resp_handler(cow: Cow<'_, str>, stream: &TcpStream, key_val: &KeyVal, list_ta
             }
         }
 
+        // left insertation
+        ["LPUSH", name, ..] => {
+            let contents = captures[2..].to_owned();
+            let name_owned = name.to_owned();
+            eprintln!("RPUSH reached: ...name is {name}, contents={:?}", contents);
+            // check if list exist
+            {
+                let mut list_unlocked = list_table.lock().unwrap();
+                //eprintln!("unlocked hashmap keys = {:?}", list_unlocked.keys());
+                match list_unlocked.get_mut(name_owned) {
+                    Some(lst) => {
+                        eprintln!(
+                            "[RPUSH] list found -> LIST_NAME={name_owned}, current_content={:?}",
+                            lst.elements
+                        );
+                        amend_lpush_list(stream, contents, lst);
+                    }
+                    None => {
+                        eprintln!("[RPUSH] list not found, creating lst={name_owned}");
+                        let mut lst = List::new();
+                        lst.update_name(name_owned);
+                        amend_lpush_list(stream, contents, &mut lst);
+                        // add to hashmap
+                        list_unlocked.insert(name_owned.to_string(), lst);
+                    }
+                }
+            }
+        }
+
         ["LRANGE", name, ..] => {
             let contents = captures[2..].to_owned();
 
@@ -223,7 +252,7 @@ fn refactor_negative_index(idx: &str, lst_len: usize) -> usize {
         Ok(val) => val,
         Err(e) => {
             eprintln!("cannot convernt start  value to usize: {} ", e);
-            let  negative = idx.parse::<i16>().unwrap_or(0);
+            let negative = idx.parse::<i16>().unwrap_or(0);
             let res = negative + lst_len as i16;
             eprintln!(
                 "refactored usize is: {res}, negatve_idx is {negative}, len={}",
@@ -235,7 +264,14 @@ fn refactor_negative_index(idx: &str, lst_len: usize) -> usize {
 }
 
 fn amend_rpush_list(stream: &TcpStream, contents: Vec<&str>, lst: &mut List) {
-    contents.iter().for_each(|a| lst.add_to_list(a.to_string()));
+    contents.iter().for_each(|a| lst.add_to_back(a.to_string()));
+    let output = format_interger(lst.get_list_len());
+    write_output_to_stream(stream, &output);
+}
+
+// lpush
+fn amend_lpush_list(stream: &TcpStream, contents: Vec<&str>, lst: &mut List) {
+    contents.iter().for_each(|a| lst.add_to_front(a.to_string()));
     let output = format_interger(lst.get_list_len());
     write_output_to_stream(stream, &output);
 }

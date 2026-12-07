@@ -72,6 +72,9 @@ fn write_output_to_stream(mut stream: &TcpStream, output: &str) {
 
 fn format_bulk_string(input: &str) -> String {
     let arg_len = input.len();
+    if arg_len == 0 {
+        return "$-1\r\n".to_string();
+    }
     let output = format!("${arg_len}\r\n{input}\r\n");
     return output;
 }
@@ -280,7 +283,7 @@ fn resp_handler(cow: Cow<'_, str>, stream: &TcpStream, key_val: &KeyVal, list_ta
                 //eprintln!("unlocked hashmap keys = {:?}", list_unlocked.keys());
                 match list_unlocked.get_mut(name_owned) {
                     Some(lst) => {
-                        let output = lst.remove_first_val();
+                        let output = format_bulk_string(&lst.remove_first_val());
                         write_output_to_stream(stream, &output);
                     }
                     None => {

@@ -240,6 +240,31 @@ fn resp_handler(cow: Cow<'_, str>, stream: &TcpStream, key_val: &KeyVal, list_ta
             }
         }
 
+        // get len of keys
+        ["LLEN", ..] => {
+          
+            let name_owned = &captures[1].to_owned();
+            if captures.len() != 2 {
+                 write_output_to_stream(stream, "*0\r\n");
+            }
+
+            // check if list exist
+            {
+                let mut list_unlocked = list_table.lock().unwrap();
+                //eprintln!("unlocked hashmap keys = {:?}", list_unlocked.keys());
+                match list_unlocked.get_mut(name_owned) {
+                    Some(lst) => {
+                        let output = format_interger(lst.get_list_len());
+                        write_output_to_stream(stream, &output);
+                    }
+                    None => {
+                        // return an empty array
+                        write_output_to_stream(stream, "*0\r\n");
+                    }
+                }
+            }
+        }
+
         ["PING", ..] => {
             write_output_to_stream(stream, "+PONG\r\n");
         }

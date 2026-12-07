@@ -245,7 +245,7 @@ fn resp_handler(cow: Cow<'_, str>, stream: &TcpStream, key_val: &KeyVal, list_ta
           
             let name_owned = &captures[1].to_owned();
             if captures.len() != 2 {
-                 write_output_to_stream(stream, "*0\r\n");
+                 write_output_to_stream(stream, ":0\r\n");
             }
 
             // check if list exist
@@ -259,7 +259,7 @@ fn resp_handler(cow: Cow<'_, str>, stream: &TcpStream, key_val: &KeyVal, list_ta
                     }
                     None => {
                         // return an empty array
-                        write_output_to_stream(stream, "*0\r\n");
+                        write_output_to_stream(stream, ":0\r\n");
                     }
                 }
             }

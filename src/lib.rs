@@ -97,6 +97,15 @@ impl List {
         return self.elements.len();
     }
 
+    // pop left most key
+    pub fn remove_first_val(&mut self) -> String {
+        if self.get_list_len() > 0 {
+            return self.elements.remove(0)
+        }
+
+        return "".to_string()
+    }
+
     pub fn get_range(&mut self, start: usize, end: usize) -> Vec<String> {
         // start must < end and within range, positive index only now
         let lst_len = self.get_list_len();

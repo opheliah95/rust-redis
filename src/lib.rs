@@ -106,6 +106,14 @@ impl List {
         return "".to_string()
     }
 
+     pub fn remove_mult_val(&mut self, idx: usize) -> Vec<String> {
+        if self.get_list_len() > idx {
+            return self.get_range(0, idx)
+        }
+
+        return Vec::new()
+    }
+
     pub fn get_range(&mut self, start: usize, end: usize) -> Vec<String> {
         // start must < end and within range, positive index only now
         let lst_len = self.get_list_len();

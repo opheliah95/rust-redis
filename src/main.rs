@@ -245,10 +245,9 @@ fn resp_handler(cow: Cow<'_, str>, stream: &TcpStream, key_val: &KeyVal, list_ta
 
         // get len of keys
         ["LLEN", ..] => {
-          
             let name_owned = &captures[1].to_owned();
             if captures.len() != 2 {
-                 write_output_to_stream(stream, ":0\r\n");
+                write_output_to_stream(stream, ":0\r\n");
             }
 
             // check if list exist
@@ -268,14 +267,9 @@ fn resp_handler(cow: Cow<'_, str>, stream: &TcpStream, key_val: &KeyVal, list_ta
             }
         }
 
-
         // remove the first key
         ["LPOP", ..] => {
-          
             let name_owned = &captures[1].to_owned();
-            if captures.len() != 2 {
-                 write_output_to_stream(stream, "$-1\r\n");
-            }
 
             // check if list exist
             {
@@ -283,8 +277,23 @@ fn resp_handler(cow: Cow<'_, str>, stream: &TcpStream, key_val: &KeyVal, list_ta
                 //eprintln!("unlocked hashmap keys = {:?}", list_unlocked.keys());
                 match list_unlocked.get_mut(name_owned) {
                     Some(lst) => {
-                        let output = format_bulk_string(&lst.remove_first_val());
-                        write_output_to_stream(stream, &output);
+                        // remove single element
+                        if captures.len() == 2 {
+                            let output = format_bulk_string(&lst.remove_first_val());
+                            write_output_to_stream(stream, &output);
+                        }
+                        // remove multiple element
+                        if captures.len() > 2 {
+                            let can_parse = captures[1].parse::<usize>().is_ok();
+                            if can_parse {
+                                let num_to_remove: usize = captures[1].parse().unwrap();
+                                let res = lst.remove_mult_val(num_to_remove);
+                                print_resp_array(stream, res);
+                            } else {
+                                let output = format_bulk_string(&lst.remove_first_val());
+                                write_output_to_stream(stream, &output);
+                            }
+                        }
                     }
                     None => {
                         // return an empty array
@@ -325,7 +334,9 @@ fn amend_rpush_list(stream: &TcpStream, contents: Vec<&str>, lst: &mut List) {
 
 // lpush
 fn amend_lpush_list(stream: &TcpStream, contents: Vec<&str>, lst: &mut List) {
-    contents.iter().for_each(|a| lst.add_to_front(a.to_string()));
+    contents
+        .iter()
+        .for_each(|a| lst.add_to_front(a.to_string()));
     let output = format_interger(lst.get_list_len());
     write_output_to_stream(stream, &output);
 }

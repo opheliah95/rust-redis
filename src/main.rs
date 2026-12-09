@@ -284,14 +284,14 @@ fn resp_handler(cow: Cow<'_, str>, stream: &TcpStream, key_val: &KeyVal, list_ta
                         }
                         // remove multiple element
                         else if captures.len() > 2 {
-                            let can_parse = captures[1].parse::<usize>().is_ok();
+                            let can_parse = captures[2].parse::<usize>().is_ok();
                             if can_parse {
-                                let num_to_remove: usize = captures[1].parse().unwrap();
+                                let num_to_remove: usize = captures[2].parse().unwrap();
                                 let res = lst.remove_mult_val(num_to_remove);
                                 print_resp_array(stream, res);
                             } else {
                                 let output = format_bulk_string(&lst.remove_first_val());
-                                write_output_to_stream(stream, &output);
+                                print_resp_array(stream, vec![output]);
                             }
                         } else {
                             write_output_to_stream(stream, "*0\r\n");

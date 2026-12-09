@@ -107,8 +107,15 @@ impl List {
     }
 
      pub fn remove_mult_val(&mut self, idx: usize) -> Vec<String> {
+        
+        if idx == 0 {
+            let val = self.remove_first_val();
+            return vec![val]
+        }
+
         if self.get_list_len() > idx {
-            return self.get_range(0, idx)
+            let res = self.elements.drain(0.. idx).collect();
+            return res;
         }
 
         return Vec::new()
